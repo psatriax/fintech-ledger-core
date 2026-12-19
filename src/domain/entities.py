@@ -19,6 +19,7 @@ class LedgerEntry:
     amount: Money
     description: str
     created_at: datetime
+    transaction_id: UUID | None = None
     
 @dataclass
 class Account:
@@ -27,7 +28,7 @@ class Account:
     balance : Money
     entries : list[LedgerEntry] = field(default_factory=list)
 
-    def deposit( self, amount: Money, description:str ="Top Up") -> LedgerEntry:
+    def deposit( self, amount: Money, description:str ="Top Up", transaction_id: UUID | None = None) -> LedgerEntry:
         if amount.amount <= Decimal("0"):
             raise invalidAmountError("Nominal deposit harus lebih besar dari 0")
 
@@ -42,7 +43,8 @@ class Account:
             entry_type = EntryType.CREDIT,
             amount = amount,
             description = description,
-            created_at = datetime.now(timezone.utc)
+            created_at = datetime.now(timezone.utc),
+            transaction_id = transaction_id
         )
         self.entries.append(entry)
         return entry
@@ -50,7 +52,7 @@ class Account:
 
 
 #Membuat Method Untuk Widdraw (Penarikan) dari Akun
-    def withdraw(self, amount: Money, description:str ="Penarikan") -> LedgerEntry:
+    def withdraw(self, amount: Money, description:str ="Penarikan", transaction_id: UUID | None = None) -> LedgerEntry:
        
         #jika jumlah penarikan kurang dari atau sama dengan nol, maka akan muncul error
         if amount.amount <= Decimal("0"):
@@ -66,8 +68,10 @@ class Account:
             entry_type = EntryType.DEBIT,
             amount = amount,
             description = description,
-            created_at = datetime.now(timezone.utc)
+            created_at = datetime.now(timezone.utc),
+            transaction_id = transaction_id
         )
         self.entries.append(entry)
         return entry
+
     
